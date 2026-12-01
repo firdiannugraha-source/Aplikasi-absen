@@ -29,8 +29,13 @@ jobs:
           npm install -D @capacitor/assets
           npx cap add android
 
-      - name: Generate App Icons
-        run: npx capacitor-assets generate --android
+      - name: Convert Asset to Valid 1024x1024 PNG & Generate Icons
+        run: |
+          SRC_IMG=$(find assets -maxdepth 1 -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) | head -n 1)
+          echo "Using source image: $SRC_IMG"
+          convert "$SRC_IMG" -resize 1024x1024! PNG32:assets/icon-valid.png
+          mv -f assets/icon-valid.png assets/icon.png
+          npx capacitor-assets generate --android --iconBackgroundColor '#d9102a' --splashBackgroundColor '#d9102a'
 
       - name: Inject Permissions into AndroidManifest.xml
         run: |

@@ -28,11 +28,11 @@ jobs:
           npm install
           npx cap add android
 
-      - name: Inject Camera & GPS Permissions into AndroidManifest.xml
+      - name: Inject Permissions into AndroidManifest.xml
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
-          PERMISSIONS='<uses-permission android:name="android.permission.CAMERA" /><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" /><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /><uses-feature android:name="android.hardware.camera" android:required="false" /><uses-feature android:name="android.hardware.location.gps" android:required="false" />'
-          sed -i "s|<application|$PERMISSIONS\n    <application|" "$MANIFEST"
+          PERMISSIONS='<uses-permission android:name="android.permission.INTERNET" /><uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" /><uses-permission android:name="android.permission.CAMERA" /><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" /><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /><uses-feature android:name="android.hardware.camera" android:required="false" /><uses-feature android:name="android.hardware.location.gps" android:required="false" />'
+          sed -i "s|<application|$PERMISSIONS\n    <application android:usesCleartextTraffic=\"true\"|" "$MANIFEST"
 
       - name: Sync Capacitor
         run: npx cap sync android

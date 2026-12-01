@@ -26,7 +26,11 @@ jobs:
       - name: Install dependencies & Add Android
         run: |
           npm install
+          npm install -D @capacitor/assets
           npx cap add android
+
+      - name: Generate App Icons
+        run: npx capacitor-assets generate --android
 
       - name: Inject Permissions into AndroidManifest.xml
         run: |

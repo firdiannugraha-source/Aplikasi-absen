@@ -8,6 +8,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -50,19 +53,51 @@ jobs:
       - name: Set App Version
         run: |
           GRADLE="android/app/build.gradle"
-          sed -i "s/versionCode 1/versionCode 20/" "$GRADLE"
+          sed -i "s/versionCode 1/versionCode $((100 + ${{ github.run_number }}))/" "$GRADLE"
           sed -i 's/versionName "1.0"/versionName "2.0.0"/' "$GRADLE"
 
       - name: Sync Capacitor
         run: npx cap sync android
 
-      - name: Build Debug APK
+      # ===== Jalur RILIS (bertanda tangan) bila secrets tersedia =====
+      - name: Build Release APK
+        if: env.KEYSTORE_BASE64 != ''
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Sign Release APK
+        if: env.KEYSTORE_BASE64 != ''
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > absenpkl.jks
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
+          UNSIGNED=$(find android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          $BT/zipalign -p -f 4 "$UNSIGNED" aligned.apk
+          KS_PASS="$KEYSTORE_PASSWORD" $BT/apksigner sign \
+            --ks absenpkl.jks --ks-key-alias absenpkl \
+            --ks-pass env:KS_PASS --key-pass env:KS_PASS \
+            --out Absen-PKL.apk aligned.apk
+          $BT/apksigner verify --print-certs Absen-PKL.apk
+          rm -f absenpkl.jks
+
+      - name: Upload Release APK
+        if: env.KEYSTORE_BASE64 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: Absen-PKL-v2-Release-APK
+          path: Absen-PKL.apk
+
+      # ===== Jalur DEBUG bila secrets belum diisi =====
+      - name: Build Debug APK (fallback)
+        if: env.KEYSTORE_BASE64 == ''
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK Artifact
+      - name: Upload Debug APK (fallback)
+        if: env.KEYSTORE_BASE64 == ''
         uses: actions/upload-artifact@v4
         with:
           name: Absen-PKL-v2-Debug-APK

@@ -32,3 +32,15 @@ Paket proyek ini siap untuk dijadikan file `.apk` menggunakan **Capacitor** (bai
    ./gradlew assembleDebug
    ```
 5. File `.apk` dapat diambil di `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+
+## APK Rilis Bertanda Tangan (mengurangi peringatan Play Protect)
+1. Tab **Actions** -> **Generate Keystore (sekali saja)** -> **Run workflow**.
+2. Unduh artifact `keystore-info`, buka `keystore-info.txt`.
+3. **Settings -> Secrets and variables -> Actions -> New repository secret**, buat dua secret:
+   - `KEYSTORE_PASSWORD` = nilai setelah `KEYSTORE_PASSWORD=`
+   - `KEYSTORE_BASE64` = teks panjang di bawah `KEYSTORE_BASE64=`
+4. Simpan `absenpkl.jks` + password di tempat aman (jangan hilang, jangan di-commit). Hapus artifact di GitHub.
+5. Jalankan **Build Android APK**. Hasil: artifact `Absen-PKL-v2-Release-APK`.
+
+Selama secret belum ada, workflow otomatis membuat APK debug.

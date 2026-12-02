@@ -1,5 +1,8 @@
 # Absen PKL · Astrido Rejeki Daihatsu (Capacitor Android App)
 
+**v2.0.0**: tampilan baru, scan wajah otomatis (1:N), registrasi wajah, konfirmasi nama, skor absensi, verifikasi lokasi bengkel.
+Untuk update berikutnya cukup ganti isi `www/index.html`, commit, lalu tunggu GitHub Actions membuat APK baru.
+
 Paket proyek ini siap untuk dijadikan file `.apk` menggunakan **Capacitor** (baik lewat PC maupun otomatis via **GitHub Actions**).
 
 ## Cara 1: Build Otomatis via GitHub Actions (Tanpa Install Android Studio)
@@ -7,7 +10,7 @@ Paket proyek ini siap untuk dijadikan file `.apk` menggunakan **Capacitor** (bai
 2. Upload seluruh isi folder proyek ini ke repository tersebut (pastikan folder `.github/workflows/build-apk.yml` ikut ter-upload).
 3. Buka tab **Actions** di GitHub repository kamu.
 4. Pilih workflow **Build Android APK**, lalu tunggu proses build selesai (~3-5 menit).
-5. Unduh file **`Absen-PKL-Debug-APK`** di bagian **Artifacts** paling bawah halaman workflow.
+5. Unduh file **`Absen-PKL-v2-Debug-APK`** di bagian **Artifacts** paling bawah halaman workflow.
 
 ## Cara 2: Build Manual di PC / Laptop
 1. Pastikan **Node.js** dan **Android Studio** sudah terinstal.
